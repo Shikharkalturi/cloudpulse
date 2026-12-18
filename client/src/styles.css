@@ -145,6 +145,9 @@ textarea { resize: vertical; }
 .service-main span { overflow: hidden; color: #8290a5; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
 .service-main small { color: #9ca6b5; font-size: 9px; }
 .service-actions { display: flex; gap: 2px; }
+.service-search { margin-bottom: 10px; }
+.pagination { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; color: #8d98a9; font-size: 9px; }
+.pagination > div { display: flex; gap: 6px; }
 .filter-bar { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 17px; }
 .filter-bar label { min-width: 135px; }
 .filter-bar.compact { margin: -3px 0 9px; gap: 9px; }
