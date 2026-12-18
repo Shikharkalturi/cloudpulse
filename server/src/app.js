@@ -6,6 +6,9 @@ import pinoHttp from "pino-http";
 import mongoose from "mongoose";
 import logger from "./config/logger.js";
 import authRoutes from "./routes/authRoutes.js";
+import serviceRoutes from "./routes/serviceRoutes.js";
+import deploymentRoutes from "./routes/deploymentRoutes.js";
+import webhookRoutes from "./routes/webhookRoutes.js";
 import errorHandler, { notFoundHandler } from "./middleware/errorHandler.js";
 
 const app = express();
@@ -37,6 +40,9 @@ app.get("/healthz", (_req, res) => {
   });
 });
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/services", serviceRoutes);
+app.use("/api/v1/deployments", deploymentRoutes);
+app.use("/api/v1/webhooks", webhookRoutes);
 app.use(notFoundHandler);
 app.use(errorHandler);
 
