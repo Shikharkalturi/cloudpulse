@@ -1,0 +1,16 @@
+import { z } from "zod";
+
+const configSchema = z.object({
+  MONGODB_URI: z.string().min(1, "MONGODB_URI is required"),
+  JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 characters"),
+  PORT: z.coerce.number().int().positive().default(3000),
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+});
+
+export function loadConfig(env = process.env) {
+  return configSchema.parse(env);
+}
+
+export function getJwtSecret(env = process.env) {
+  return z.string().min(32, "JWT_SECRET must be at least 32 characters").parse(env.JWT_SECRET);
+}
