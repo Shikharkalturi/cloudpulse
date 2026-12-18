@@ -11,6 +11,7 @@ import deploymentRoutes from "./routes/deploymentRoutes.js";
 import webhookRoutes from "./routes/webhookRoutes.js";
 import incidentRoutes from "./routes/incidentRoutes.js";
 import costRoutes from "./routes/costRoutes.js";
+import metricsRoutes from "./routes/metricsRoutes.js";
 import errorHandler, { notFoundHandler } from "./middleware/errorHandler.js";
 
 const app = express();
@@ -47,6 +48,7 @@ app.use("/api/v1/deployments", deploymentRoutes);
 app.use("/api/v1/webhooks", webhookRoutes);
 app.use("/api/v1/incidents", incidentRoutes);
 app.use("/api/v1/costs", costRoutes);
+app.use("/api/v1/metrics", metricsRoutes);
 app.use(notFoundHandler);
 app.use(errorHandler);
 
