@@ -94,6 +94,11 @@ describe("services API", () => {
       .get(`/api/v1/services/${serviceId}`)
       .set("Authorization", `Bearer ${adminToken}`);
     expect(adminView.status).toBe(200);
+    const adminList = await request(app)
+      .get("/api/v1/services")
+      .set("Authorization", `Bearer ${adminToken}`);
+    expect(adminList.status).toBe(200);
+    expect(adminList.body.data.map(({ owner }) => owner)).toContain(member.id);
 
     const deleted = await request(app)
       .delete(`/api/v1/services/${serviceId}`)
@@ -228,6 +233,15 @@ describe("deployments API and webhook", () => {
       "other-release",
     ]);
     expect(adminList.body.pagination).toEqual({ page: 1, limit: 10, total: 2, totalPages: 1 });
+
+    const memberServices = await request(app)
+      .get("/api/v1/services")
+      .set("Authorization", `Bearer ${memberToken}`);
+    const adminServices = await request(app)
+      .get("/api/v1/services")
+      .set("Authorization", `Bearer ${adminToken}`);
+    expect(memberServices.body.data.map(({ name }) => name)).toEqual(["member-service"]);
+    expect(adminServices.body.data.map(({ name }) => name).sort()).toEqual(["member-service", "other-service"]);
   });
 
   it("requires the configured webhook key and creates a deployment without exposing the key", async () => {

@@ -45,13 +45,15 @@ npm run dev --prefix client
 
 The API listens on `http://localhost:3000` and the Vite development server prints its local URL (normally `http://localhost:5173`). Configure the server `.env` before starting it.
 
-Optional demo data can be seeded against the `MONGODB_URI` in `.env`:
+Optional demo data and a sample Admin can be seeded against the `MONGODB_URI` in `.env`. Registration remains member-only; the seed command hashes the Admin password with bcrypt. It preserves the password of an existing Admin account, and stops without changing an existing non-admin account that uses the configured email.
 
 ```sh
-SEED_ADMIN_EMAIL=admin@example.test SEED_ADMIN_PASSWORD='choose-a-long-local-password' npm run seed --prefix server
+export ADMIN_EMAIL=admin@example.test
+export ADMIN_PASSWORD="$(openssl rand -base64 24)"
+npm run seed --prefix server
 ```
 
-The seed command is manual, idempotent and only creates the specified demo admin if the email does not exist. It will not promote a non-admin account, reset an existing admin password, or print credentials. Use only a disposable development database.
+Keep the generated password in your local shell/session and use it to sign in at the normal login page. Do not commit it, put it in shared logs, or use these instructions against a production database. The seed command is manual and idempotent; it does not print the password.
 
 ## Docker Compose
 
@@ -69,10 +71,10 @@ Open the frontend at `http://localhost:8080`; the server is available at `http:/
 docker compose down
 ```
 
-Do not use `docker compose down -v` unless you intend to delete the database. To seed the Compose database, export `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` in the shell and run:
+Do not use `docker compose down -v` unless you intend to delete the database. To seed the Compose database, export `ADMIN_EMAIL` and `ADMIN_PASSWORD` in the shell (you can generate the latter with `openssl rand -base64 24`) and run:
 
 ```sh
-docker compose run --rm -e SEED_ADMIN_EMAIL -e SEED_ADMIN_PASSWORD server npm run seed
+docker compose run --rm -e ADMIN_EMAIL -e ADMIN_PASSWORD server npm run seed
 ```
 
 ## API overview
@@ -97,7 +99,7 @@ Use the route validators and [docs/EXPLAINED.md](docs/EXPLAINED.md) as the autho
 
 ## Seed data caution
 
-The seed script writes a demo admin and sample services/deployments/incidents/costs into the selected database. It requires explicit demo admin credentials, does not create fixed credentials, and must only be used with a local or disposable database. Do not pass real production credentials or seed a production database.
+The seed script writes a demo admin and sample services/deployments/incidents/costs into the selected database. It requires explicit `ADMIN_EMAIL` and `ADMIN_PASSWORD` credentials, hashes the password, and must only be used with a local or disposable database. Do not pass real production credentials or seed a production database.
 
 ## Tests and build
 

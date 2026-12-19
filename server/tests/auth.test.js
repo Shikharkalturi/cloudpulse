@@ -9,6 +9,7 @@ process.env.NODE_ENV = "test";
 const { default: app } = await import("../src/app.js");
 const { default: User } = await import("../src/models/User.js");
 const { default: requireRole } = await import("../src/middleware/requireRole.js");
+const { getOrCreateSeedAdmin, parseAdminSeedCredentials } = await import("../src/services/adminSeedService.js");
 const express = await import("express");
 
 let mongo;
@@ -62,6 +63,77 @@ describe("authentication API", () => {
       .send({ email: "PERSON@example.com", password: "correct-horse-battery" });
     expect(duplicate.status).toBe(409);
     expect(duplicate.body.error.code).toBe("EMAIL_IN_USE");
+  });
+
+  it("rejects public registration attempts to choose an admin role", async () => {
+    const response = await request(app)
+      .post("/api/v1/auth/register")
+      .send({ email: "admin@example.com", password: "correct-horse-battery", role: "admin" });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe("VALIDATION_ERROR");
+    expect(await User.findOne({ email: "admin@example.com" })).toBeNull();
+  });
+
+  it("seeds an admin idempotently and allows normal admin login", async () => {
+    const credentials = parseAdminSeedCredentials({
+      ADMIN_EMAIL: "Admin@Example.com",
+      ADMIN_PASSWORD: "local-admin-password",
+    });
+    const first = await getOrCreateSeedAdmin(credentials);
+    const originalHash = (await User.findById(first.id).select("+passwordHash")).passwordHash;
+    const second = await getOrCreateSeedAdmin({
+      ...credentials,
+      ADMIN_PASSWORD: "a-different-password-that-must-not-replace-it",
+    });
+
+    expect(first.id).toBe(second.id);
+    expect((await User.findById(first.id).select("+passwordHash")).passwordHash).toBe(originalHash);
+    expect(second.role).toBe("admin");
+
+    const login = await request(app)
+      .post("/api/v1/auth/login")
+      .send({ email: credentials.ADMIN_EMAIL, password: credentials.ADMIN_PASSWORD });
+    expect(login.status).toBe(200);
+    expect(login.body.data.user).toMatchObject({ email: "admin@example.com", role: "admin" });
+    expect(login.body.data.user.passwordHash).toBeUndefined();
+  });
+
+  it("keeps concurrent seed attempts idempotent and rejects bcrypt-overlong passwords", async () => {
+    const credentials = parseAdminSeedCredentials({
+      ADMIN_EMAIL: "parallel-admin@example.com",
+      ADMIN_PASSWORD: "first-local-admin-password",
+    });
+    const [first, second] = await Promise.all([
+      getOrCreateSeedAdmin(credentials),
+      getOrCreateSeedAdmin({
+        ...credentials,
+        ADMIN_PASSWORD: "second-local-admin-password",
+      }),
+    ]);
+
+    expect(first.id).toBe(second.id);
+    expect(first.role).toBe("admin");
+    expect(() => parseAdminSeedCredentials({
+      ADMIN_EMAIL: "long-password@example.com",
+      ADMIN_PASSWORD: "é".repeat(37),
+    })).toThrow("ADMIN_PASSWORD must be at most 72 bytes");
+  });
+
+  it("refuses to seed an email already owned by a member", async () => {
+    await User.create({
+      email: "member@example.com",
+      passwordHash: "existing-hash",
+      role: "member",
+    });
+
+    await expect(
+      getOrCreateSeedAdmin({
+        ADMIN_EMAIL: "member@example.com",
+        ADMIN_PASSWORD: "local-admin-password",
+      }),
+    ).rejects.toThrow("The configured admin email already belongs to a non-admin account");
+    expect(await User.countDocuments({ email: "member@example.com" })).toBe(1);
   });
 
   it("logs in with a valid password and rejects invalid credentials", async () => {

@@ -1,39 +1,19 @@
 import "dotenv/config";
-import bcrypt from "bcrypt";
 import mongoose from "mongoose";
-import { z } from "zod";
 import { loadConfig } from "../src/config/env.js";
+import { getOrCreateSeedAdmin, parseAdminSeedCredentials } from "../src/services/adminSeedService.js";
 import CostRecord from "../src/models/CostRecord.js";
 import Deployment from "../src/models/Deployment.js";
 import Incident from "../src/models/Incident.js";
 import Service from "../src/models/Service.js";
-import User from "../src/models/User.js";
-
-const seedInput = z.object({
-  SEED_ADMIN_EMAIL: z.string().email().transform((value) => value.trim().toLowerCase()),
-  SEED_ADMIN_PASSWORD: z.string().min(12, "SEED_ADMIN_PASSWORD must have at least 12 characters"),
-});
-
-async function getSeedAdmin(email, password) {
-  const found = await User.findOne({ email });
-  if (found) {
-    if (found.role !== "admin") {
-      throw new Error("The requested seed account already exists and is not an admin");
-    }
-    return found;
-  }
-
-  const passwordHash = await bcrypt.hash(password, 12);
-  return User.create({ email, passwordHash, role: "admin" });
-}
 
 async function seed() {
   const config = loadConfig();
-  const input = seedInput.parse(process.env);
+  const input = parseAdminSeedCredentials(process.env);
   await mongoose.connect(config.MONGODB_URI);
 
   try {
-    const admin = await getSeedAdmin(input.SEED_ADMIN_EMAIL, input.SEED_ADMIN_PASSWORD);
+    const admin = await getOrCreateSeedAdmin(input);
     const owner = admin._id;
     const services = {};
 
