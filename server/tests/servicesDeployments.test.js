@@ -196,6 +196,40 @@ describe("deployments API and webhook", () => {
     expect(history.body.data).toHaveLength(2);
   });
 
+  it("isolates deployment list results by member and lets admins see all owners", async () => {
+    const ownService = await createService(memberToken, "member-service");
+    const otherService = await createService(otherMemberToken, "other-service");
+    await request(app)
+      .post(`/api/v1/services/${ownService.body.data._id}/deployments`)
+      .set("Authorization", `Bearer ${memberToken}`)
+      .send({ environment: "staging", version: "member-release" })
+      .expect(201);
+    await request(app)
+      .post(`/api/v1/services/${otherService.body.data._id}/deployments`)
+      .set("Authorization", `Bearer ${otherMemberToken}`)
+      .send({ environment: "prod", version: "other-release" })
+      .expect(201);
+
+    const memberList = await request(app)
+      .get("/api/v1/deployments?page=1&limit=10")
+      .set("Authorization", `Bearer ${memberToken}`);
+    expect(memberList.status).toBe(200);
+    expect(memberList.body).toMatchObject({
+      data: [expect.objectContaining({ version: "member-release" })],
+      pagination: { page: 1, limit: 10, total: 1, totalPages: 1 },
+    });
+
+    const adminList = await request(app)
+      .get("/api/v1/deployments?page=1&limit=10")
+      .set("Authorization", `Bearer ${adminToken}`);
+    expect(adminList.status).toBe(200);
+    expect(adminList.body.data.map(({ version }) => version).sort()).toEqual([
+      "member-release",
+      "other-release",
+    ]);
+    expect(adminList.body.pagination).toEqual({ page: 1, limit: 10, total: 2, totalPages: 1 });
+  });
+
   it("requires the configured webhook key and creates a deployment without exposing the key", async () => {
     const service = await createService(memberToken);
     const payload = {
