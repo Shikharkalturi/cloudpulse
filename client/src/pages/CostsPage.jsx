@@ -5,6 +5,9 @@ import { EmptyState, ErrorState, Loading, PageHeader } from "../components/State
 
 const now = new Date();
 const defaultForm = { serviceId: "", year: now.getFullYear(), month: now.getMonth() + 1, amount: "", currency: "USD", category: "compute" };
+const serviceFilter = (serviceId) => (
+  typeof serviceId === "string" && /^[a-f\d]{24}$/i.test(serviceId) ? { serviceId } : {}
+);
 
 export default function CostsPage() {
   const [year, setYear] = useState(now.getFullYear());
@@ -15,14 +18,15 @@ export default function CostsPage() {
   const [editing, setEditing] = useState(null);
   const [importErrors, setImportErrors] = useState([]);
   const { data, loading, error, reload } = useLoad(async () => {
+    const selectedService = serviceFilter(filters.serviceId);
     const [records, services, monthly] = await Promise.all([
-      costsApi.list({ ...filters, limit: 100 }),
+      costsApi.list({ ...selectedService, limit: 100 }),
       servicesApi.list({ limit: 100 }),
-      costsApi.monthly({ year, ...(filters.serviceId ? { serviceId: filters.serviceId } : {}) }),
+      costsApi.monthly({ year, ...selectedService }),
     ]);
     let anomalies = [];
     if (now.getFullYear() === year) {
-      const result = await costsApi.anomalies({ year, month: now.getMonth() + 1, ...(filters.serviceId ? { serviceId: filters.serviceId } : {}) });
+      const result = await costsApi.anomalies({ year, month: now.getMonth() + 1, ...selectedService });
       anomalies = result.data || [];
     }
     return { records: records.data || [], services: services.data || [], monthly, anomalies };

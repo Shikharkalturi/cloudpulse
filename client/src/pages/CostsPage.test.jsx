@@ -26,7 +26,38 @@ describe("cloud cost page integration", () => {
       rejectedCount: 1,
       errors: [{ row: 3, errors: [{ field: "amount", message: "Invalid amount" }] }],
     });
-    servicesApi.list.mockResolvedValue({ data: [{ _id: "service-1", name: "payments" }] });
+    servicesApi.list.mockResolvedValue({ data: [{ _id: "64b000000000000000000001", name: "payments" }] });
+  });
+
+  it("omits an empty service filter and sends a selected ObjectId", async () => {
+    render(<CostsPage />);
+    expect(await screen.findByText("No cost data for this year")).toBeInTheDocument();
+
+    const year = new Date().getFullYear();
+    const month = new Date().getMonth() + 1;
+    expect(costsApi.list).toHaveBeenLastCalledWith({ limit: 100 });
+    expect(costsApi.monthly).toHaveBeenLastCalledWith({ year });
+    expect(costsApi.anomalies).toHaveBeenLastCalledWith({ year, month });
+
+    fireEvent.change(screen.getAllByLabelText("Service")[0], {
+      target: { value: "64b000000000000000000001" },
+    });
+
+    await waitFor(() => {
+      expect(costsApi.list).toHaveBeenLastCalledWith({
+        serviceId: "64b000000000000000000001",
+        limit: 100,
+      });
+      expect(costsApi.monthly).toHaveBeenLastCalledWith({
+        year,
+        serviceId: "64b000000000000000000001",
+      });
+      expect(costsApi.anomalies).toHaveBeenLastCalledWith({
+        year,
+        month,
+        serviceId: "64b000000000000000000001",
+      });
+    });
   });
 
   it("submits a CSV and displays the returned row-level errors", async () => {
