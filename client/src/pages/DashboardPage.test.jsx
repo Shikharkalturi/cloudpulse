@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import DashboardPage from "./DashboardPage";
@@ -32,7 +32,7 @@ describe("dashboard API states", () => {
     incidentsApi.list.mockResolvedValue({ data: [] });
     servicesApi.list.mockResolvedValue({ data: [], pagination: { total: 0 } });
     costsApi.monthly.mockResolvedValue([]);
-    costsApi.anomalies.mockResolvedValue([]);
+    costsApi.anomalies.mockResolvedValue({ data: [], thresholdPercent: 30 });
   });
 
   it("shows loading state while the dashboard request is pending", () => {
@@ -46,6 +46,21 @@ describe("dashboard API states", () => {
     expect(await screen.findByText("No cost data yet")).toBeInTheDocument();
     expect(screen.getByText("No deployments recorded")).toBeInTheDocument();
     expect(screen.getByText("Open incidents")).toBeInTheDocument();
+  });
+
+  it("renders anomaly counts from the backend anomalies response envelope", async () => {
+    costsApi.anomalies.mockResolvedValue({
+      data: [
+        { serviceId: "service-1", currency: "USD", isAnomaly: true },
+        { serviceId: "service-2", currency: "USD", isAnomaly: false },
+      ],
+      thresholdPercent: 30,
+    });
+
+    renderDashboard();
+
+    const anomalyRow = await screen.findByText("Cost anomalies");
+    expect(within(anomalyRow.closest(".health-row")).getByText("1")).toBeInTheDocument();
   });
 
   it("surfaces API errors and offers retry", async () => {

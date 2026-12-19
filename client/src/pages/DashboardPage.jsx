@@ -31,7 +31,7 @@ export default function DashboardPage() {
   if (error) return <><PageHeader eyebrow="OPERATIONS OVERVIEW" title="Good to see you" description="Your engineering health, at a glance." /><ErrorState error={error} onRetry={reload} /></>;
 
   const { metrics, deployments, incidents, services, serviceCount, monthly, anomalies } = data;
-  const activeAnomalies = anomalies.filter((item) => item.isAnomaly).length;
+  const activeAnomalies = anomalies.data.filter((item) => item.isAnomaly).length;
   const costSeries = monthly.reduce((months, row) => {
     const month = months.find((entry) => entry.month === row.month);
     if (month) month[row.currency] = (month[row.currency] || 0) + row.total;
