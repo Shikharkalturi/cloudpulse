@@ -110,3 +110,28 @@ npm run build --prefix client
 ```
 
 Validate Compose and optionally run the stack with the commands in the Docker section. MongoMemoryServer may download a MongoDB test binary the first time backend tests run.
+## Application Screenshots
+
+### 1. Login
+![CloudPulse Login](Frigga_Screenshots/01-login.png)
+
+### 2. Dashboard
+![CloudPulse Dashboard](Frigga_Screenshots/02-dashboard.png)
+
+### 3. Services
+![CloudPulse Services](Frigga_Screenshots/03-services.png)
+
+### 4. Deployments
+![CloudPulse Deployments](Frigga_Screenshots/04-deployments.png)
+
+### 5. Incident — Open
+![Open Incident](Frigga_Screenshots/05-incident-open.png)
+
+### 6. Incident — Acknowledged
+![Acknowledged Incident](Frigga_Screenshots/06-incident-acknowledged.png)
+
+### 7. Incident — Resolved
+![Resolved Incident](Frigga_Screenshots/07-incident-resolved.png)
+
+### 8. Cloud Costs
+![Cloud Costs](Frigga_Screenshots/08-cloud-costs.png)
