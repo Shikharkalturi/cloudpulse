@@ -14,3 +14,29 @@ This log records AI-assisted work and checks reported during the staged CloudPul
 | 8 — Docker, CI and documentation | Added non-root Node/Nginx images, Compose services with MongoDB persistence and health checks, manual idempotent demo seed script, GitHub Actions CI, and source-checked setup/API/security/DORA documentation. | `npm test --prefix server`: 5 suites, 26 tests passed. `npm test --prefix client`: 8 suites, 13 tests passed. `npm run build --prefix client`: succeeded. `docker compose config -q`: succeeded. `docker compose build`: server/client images built. `docker compose up -d --build`: Mongo started, but server was unhealthy because the local `.env` did not provide `JWT_SECRET`; client startup was blocked by its healthy-server dependency. `docker compose down`: stopped/removed containers and network without deleting the named volume. Both HTTP health checks were skipped because the application stack could not start without the required secret. |
 
 AI-generated changes were reviewed against repository code and existing tests. No production credentials are recorded in this file. Stage 8 documentation is based on the implemented source and recorded test output; CI workflow execution itself has not yet been observed.
+## Specific Code0 Development Activities
+
+### 1. Backend Authentication and API Foundation
+- **Code0 assistance:** Assisted with Express backend structure, authentication APIs, JWT handling, bcrypt password hashing and request validation.
+- **Independent verification:** Reviewed authentication middleware, user model, password hashing and API error handling. Ran backend authentication tests.
+- **Outcome:** Functional registration and login workflows with role-based access control.
+
+### 2. Services and Deployment Management
+- **Code0 assistance:** Assisted with CRUD endpoints, service-deployment relationships, ownership checks, pagination and CI webhook implementation.
+- **Independent verification:** Reviewed API routes, database operations and authorization logic. Ran service and deployment tests.
+- **Outcome:** Functional service and deployment management with protected API access.
+
+### 3. Incident Management
+- **Code0 assistance:** Assisted with incident lifecycle implementation, status transitions, timestamps and authorization.
+- **Independent verification:** Tested incident creation, acknowledgement, resolution and invalid transitions.
+- **Outcome:** Working incident management lifecycle with validation and access controls.
+
+### 4. Cloud Cost Analytics and DORA Metrics
+- **Code0 assistance:** Assisted with CSV import, cost aggregation, anomaly detection and DORA metric calculations.
+- **Independent verification:** Reviewed aggregation logic, tested CSV validation and checked metric calculations against their documented definitions.
+- **Outcome:** Functional cost monitoring and engineering performance metrics.
+
+### 5. React Frontend, Integration and Testing
+- **Code0 assistance:** Assisted with React pages, API integration, dashboard workflows, Docker configuration and automated tests.
+- **Independent verification:** Ran frontend and backend test suites, checked the production build and reviewed Docker Compose configuration.
+- **Outcome:** Integrated MERN application with automated testing and containerized deployment support.
